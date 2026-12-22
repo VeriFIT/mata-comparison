@@ -58,7 +58,7 @@ def to_operation(src, lang):
     elif 'interpretation' in op:
         return 'interpretation'
     elif 'deter' in op:
-        return 'determization'
+        return 'determinize'
     elif 'minterm' in op:
         return 'minterm'
     elif 'reduce' in op:
@@ -81,6 +81,8 @@ def to_operation(src, lang):
         return 'emptiness'
     elif 'compl' == op or 'complementation' == op or 'complement' == op:
         return 'complement'
+    elif 'minimize' in op:
+        return 'minimize'
     elif 'trim' in op:
         return 'trim'
     print(f"{src} unhandled")
@@ -156,8 +158,14 @@ def to_bench(bench, src):
         return 'lia-symbolic'
     elif 'intersect' in bench:
         return 'param-inter' if 'union' not in src else 'param-union'
-    print(f"{bench} unhandled")
-    assert False
+    elif 'regexps/regexps_union' in bench:
+        return 'regexps_union'
+    elif 'regexps/regexps_distinct' in bench or 'regexps/regexps_distinct' in src:
+        return 'regexps_distinct'
+    elif 'ws1s' in bench or 'ws1s' in src:
+        return 'ws1s'
+    return bench
+
 
 
 def to_value(val):
@@ -175,7 +183,7 @@ def to_value(val):
     elif val == 'ERR':
         return 'ERR'
     elif val == 'MISSING':
-        return numpy.NAN
+        return numpy.nan
     elif val == 'TIMEOUT' or val == 'TO':
         return TIMEOUT
     print(f"{val} unhandled")
@@ -241,7 +249,8 @@ def compute_fair_overall(df):
         'concatenation',
         'intersection',
         'union',
-        'determization',
+        'determinize',
+        'minimize',
         'reduce',
     ]
 
@@ -275,7 +284,7 @@ def sum_generator(series, timeout=None):
     """Cumulatively sums the @p series wrt @p timeout"""
     sum = 0
     series = sorted(
-        [a if isinstance(a, (float, int)) else numpy.NAN for a in series['time']],
+        [a if isinstance(a, (float, int)) else numpy.nan for a in series['time']],
         key=lambda x: float('inf') if numpy.isnan(x) else x
     )
     for num in sorted(series):
