@@ -20,7 +20,9 @@ B_SMT="false"
 EMAIL_FILTER="false"
 LIA_EXPLICIT="false"
 LIA_SYMBOLIC="false"
-NOODLER_COMPL="false"
+REGEXPS_UNION_DETERMINIZE_MINIMIZE="false"
+DETERMINIZE_MINIMIZE_AUTOMATALIB_ALL="false"
+DETERMINIZE_AUTOMATALIB_ALL="false"
 NOODLER_CONCAT="false"
 NOODLER_INTER="false"
 PARAM_INTER="false"
@@ -50,6 +52,9 @@ usage() { {
         echo "     --param-inter            will run 'param-inter' benchmark"
         echo "     --param-union            will run 'param-union' benchmark"
         echo "     --param-diff             will run 'param-diff' benchmark"
+        echo "     --regexps_union-determinize-minimize  will run determinization and minimization on regexps_union"
+        echo "     --determinize-minimize-automatalib-all  will run determinization and minimization on all AutomataLib inputs"
+        echo "     --determinize-automatalib-all  will run determinization on all AutomataLib inputs"
     } >&2
 }
 
@@ -129,6 +134,18 @@ while [ $# -gt 0 ]; do
             PARAM_DIFF="true"
             ALL="false"
             shift 1;;
+        --regexps_union-determinize-minimize)
+            REGEXPS_UNION_DETERMINIZE_MINIMIZE="true"
+            ALL="false"
+            shift 1;;
+        --determinize-minimize-automatalib-all)
+            DETERMINIZE_MINIMIZE_AUTOMATALIB_ALL="true"
+            ALL="false"
+            shift 1;;
+        --determinize-automatalib-all)
+            DETERMINIZE_AUTOMATALIB_ALL="true"
+            ALL="false"
+            shift 1;;
         *)
             echo "unknown parameter: $1"
 	    shift 1;;	
@@ -186,6 +203,21 @@ fi
 if [ "$LIA_EXPLICIT" = "true" ] || [ "$ALL" = "true" ]; then
     echo "=========== Running 'lia-explicit' benchmark ============"
     run_benchmark "$BASEDIR/jobs/tacas-24-presburger-complement.yaml" "$BASEDIR/inputs/bench-single-presburger-explicit-complement.input" $JOBS
+fi
+
+if [ "$REGEXPS_UNION_DETERMINIZE_MINIMIZE" = "true" ] || [ "$ALL" = "true" ]; then
+    echo "=========== Running 'regexps_union-determinize-minimize' benchmark ============"
+    run_benchmark "$BASEDIR/jobs/determinize-minimize.yaml" "$BASEDIR/inputs/bench-regexps_union.input" $JOBS
+fi
+
+if [ "$DETERMINIZE_MINIMIZE_AUTOMATALIB_ALL" = "true" ] || [ "$ALL" = "true" ]; then
+    echo "=========== Running 'determinize-minimize-all' benchmark ============"
+    run_benchmark "$BASEDIR/jobs/determinize-minimize.yaml" "$BASEDIR/inputs/bench-automatalib-all.input" $JOBS
+fi
+
+if [ "$DETERMINIZE_AUTOMATALIB_ALL" = "true" ] || [ "$ALL" = "true" ]; then
+    echo "=========== Running 'determinize-all' benchmark ============"
+    run_benchmark "$BASEDIR/jobs/determinize.yaml" "$BASEDIR/inputs/bench-automatalib-all.input" $JOBS
 fi
 
 if [ "$LIA_SYMBOLIC" = "true" ] || [ "$ALL" = "true" ]; then
